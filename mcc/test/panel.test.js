@@ -630,7 +630,7 @@ test("a failed refresh says why under the table until one succeeds", (t) => {
 
 test("collapsed, the title line names the keys c, r and q at the default 36 cells and wider; expanded, the footer does (#37)", (t) => {
   withUi(t, { collapsed: true, profiles: p.parse(DOC), stats: STATES.read, refreshing: false, flash: null });
-  for (const cols of [36, 40, 50, 60, 72]) {
+  for (const cols of [36, 40, 50, 60, 72, 90]) {
     const text = strip(p.header(cols));
     assert.match(text, / c▸ r↻ q✕ +↻ refresh/, `${cols} cols: "${text}"`);
   }
@@ -1019,7 +1019,7 @@ test("the title line names Claude Code's status from its component, a mark and c
     await p.fetchStatus();
     assert.equal(p.ui.status.state, s);
     const line = p.header(120);
-    assert.match(strip(line), new RegExp(`^ ▾ aiuse ${mark} ${words} `), s);
+    assert.match(strip(line), new RegExp(`^ ▾ mcc usage ${mark} ${words} `), s);
     assert.equal(sgrOf(line, `${mark} ${words}`), colour, `${s} is drawn in its colour`);
   }
   assert.equal(calls.at(-1).url, "https://status.claude.com/api/v2/components.json");
@@ -1048,7 +1048,7 @@ test("Claude Code's status reads unknown, and the panel still draws, when status
     await p.fetchStatus();
     assert.equal(p.ui.status.state, "unknown", name);
     const line = p.header(120);
-    assert.match(strip(line), /^ ▾ aiuse \? Claude Code status unknown /, name);
+    assert.match(strip(line), /^ ▾ mcc usage \? Claude Code status unknown /, name);
     assert.equal(sgrOf(line, "? Claude Code status unknown"), "90", `${name}: dim`);
     assert.match(strip(line), /↻ refresh/, `${name}: the refresh button is still there`);
   }
@@ -1113,7 +1113,7 @@ test("the status fits the title line: named where there's room, its mark alone, 
     }
   }
   // Operational or unknown never takes room from the summary or "updated …" text.
-  const infoOf = (cols) => strip(p.header(cols)).replace(/^ [▸▾] aiuse/, "").replace(/ +↻ refresh +$/, "");
+  const infoOf = (cols) => strip(p.header(cols)).replace(/^ [▸▾] mcc usage/, "").replace(/ +↻ refresh +$/, "");
   for (const collapsed of [false, true]) {
     p.ui.collapsed = collapsed;
     for (const cols of [24, 28, 32, 36, 40, 44, 47, 50, 60, 72, 80, 120, 200]) {
@@ -1134,12 +1134,12 @@ test("the status fits the title line: named where there's room, its mark alone, 
   assert.match(strip(p.header(36)), / c▸ r↻ q✕ +↻ refresh/);
   // An outage there takes the room first.
   p.ui.status = { state: "major_outage", at: Date.now() };
-  assert.match(strip(p.header(36)), /^ ▸ aiuse ✕/);
+  assert.match(strip(p.header(36)), /^ ▸ mcc usage ✕/);
   // Expanded, the status is named and "updated …" still shows at the default width.
   p.ui.collapsed = false;
   p.ui.status = { state: "operational", at: Date.now() };
   const mid = strip(p.header(60));
-  assert.match(mid, /^ ▾ aiuse ● (Claude Code )?[Oo]perational /, mid);
+  assert.match(mid, /^ ▾ mcc usage ● (Claude Code )?[Oo]perational /, mid);
   assert.match(mid, /updated/, mid);
 });
 const STATES_OF_STATUS = { operational: "●", degraded_performance: "▲", partial_outage: "✕", major_outage: "✕", under_maintenance: "◆" };

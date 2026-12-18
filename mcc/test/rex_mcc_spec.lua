@@ -1,8 +1,8 @@
--- Tests for rex-aiuse.lua's toggle(), run by rex_aiuse.test.js with a plain Lua 5.1.
+-- Tests for rex-mcc.lua's toggle(), run by rex_mcc.test.js with a plain Lua 5.1.
 --
---   lua rex_aiuse_spec.lua MODULE
+--   lua rex_mcc_spec.lua MODULE
 --     runs the checks against MODULE, loaded as if it sat at made-up paths.
---   lua rex_aiuse_spec.lua MODULE dump AS HOME
+--   lua rex_mcc_spec.lua MODULE dump AS HOME
 --     loads MODULE as if it sat at AS, runs toggle() with $HOME = HOME and prints
 --     the new pane's command, one "command\t<arg>" line each, then "cwd\t<cwd>".
 local MODULE = arg[1]
@@ -81,26 +81,26 @@ end
 local SCRIPT = 'p=$1; shift; exec node "$HOME$p" "$@"'
 -- The command for a panel.js at `rel` under $HOME: sh resolves it on the pane's machine.
 local function under_home(rel)
-  return list({ "sh", "-c", SCRIPT, "rex-aiuse", rel })
+  return list({ "sh", "-c", SCRIPT, "rex-mcc", rel })
 end
 
 -- Under $HOME: panel.js is found under the $HOME of the pane's machine (#12).
-load_as("/home/me/.config/rex/aiuse/rex-aiuse.lua")
+load_as("/home/me/.config/rex/mcc/rex-mcc.lua")
 local command, cwd = open("/home/me")
-eq(list(command), under_home("/.config/rex/aiuse/panel.js"), "command under $HOME")
+eq(list(command), under_home("/.config/rex/mcc/panel.js"), "command under $HOME")
 eq(cwd, "", "the pane starts in its machine's default folder")
 eq(command[3]:find("/home/me", 1, true), nil, "the script holds no path of this machine")
 
 -- $HOME is read when the action runs, not when the module loads.
 command = open("/home")
-eq(list(command), under_home("/me/.config/rex/aiuse/panel.js"), "$HOME read at run time")
+eq(list(command), under_home("/me/.config/rex/mcc/panel.js"), "$HOME read at run time")
 
 -- A trailing slash on $HOME changes nothing.
 command = open("/home/me/")
-eq(list(command), under_home("/.config/rex/aiuse/panel.js"), "$HOME with a trailing slash")
+eq(list(command), under_home("/.config/rex/mcc/panel.js"), "$HOME with a trailing slash")
 
 -- Not under $HOME, or no $HOME: the absolute path, as before.
-local ABSOLUTE = "/home/me/.config/rex/aiuse/panel.js"
+local ABSOLUTE = "/home/me/.config/rex/mcc/panel.js"
 command, cwd = open("/home/you")
 eq(list(command), list({ "node", ABSOLUTE }), "not under $HOME")
 eq(cwd, "", "the pane starts in its machine's default folder when not under $HOME")
@@ -114,21 +114,21 @@ command = open("/")
 eq(list(command), list({ "node", ABSOLUTE }), "$HOME is /")
 
 -- A $HOME with Lua pattern characters is compared as plain text.
-load_as("/tmp/jean-luc.x/ext/aiuse/rex-aiuse.lua")
+load_as("/tmp/jean-luc.x/ext/mcc/rex-mcc.lua")
 command = open("/tmp/jean-luc.x")
-eq(list(command), under_home("/ext/aiuse/panel.js"), "a $HOME with - and .")
-load_as("/tmp/aXb/ext/aiuse/rex-aiuse.lua")
+eq(list(command), under_home("/ext/mcc/panel.js"), "a $HOME with - and .")
+load_as("/tmp/aXb/ext/mcc/rex-mcc.lua")
 command = open("/tmp/a.b")
 eq(command[1], "node", "a . in $HOME matches only a .")
 
 -- Quotes, $ and spaces in the path stay out of the script.
-load_as('/home/me/my "ext" $HOME `x` dir/aiuse/rex-aiuse.lua')
+load_as('/home/me/my "ext" $HOME `x` dir/mcc/rex-mcc.lua')
 command = open("/home/me")
-eq(list(command), under_home('/my "ext" $HOME `x` dir/aiuse/panel.js'), "a path with quotes, $ and spaces")
+eq(list(command), under_home('/my "ext" $HOME `x` dir/mcc/panel.js'), "a path with quotes, $ and spaces")
 eq(command[3], SCRIPT, "the script is the same for every path")
 
 -- Where the panel goes: across the tab's bottom, or right under a rex-github panel.
-load_as("/tmp/ext/aiuse/rex-aiuse.lua")
+load_as("/tmp/ext/mcc/rex-mcc.lua")
 open("/home/me")
 eq(split.anchor_id, "blk-1", "alone: the panel splits the tab's root")
 eq(split.direction, "vertical", "alone: the panel goes under")

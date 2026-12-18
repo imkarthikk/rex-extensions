@@ -10,7 +10,7 @@
 // would start in the folder of the pane you work in (`mcc here`), and follows you
 // from pane to pane.
 //
-// rex-aiuse.lua starts it as `node panel.js`. When panel.js is under $HOME, the path
+// rex-mcc.lua starts it as `node panel.js`. When panel.js is under $HOME, the path
 // is resolved under the $HOME of the machine the pane runs on, through `sh -c`.
 // Rex sets REX_BLOCK, the panel's pane; older Rex also set REX_SESSION.
 "use strict";
@@ -22,7 +22,7 @@ const path = require("node:path");
 
 const REX = process.env.REX_MCC_REX || "rex";
 const SELF = process.env.REX_BLOCK || null;
-const STATE = path.join(process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state"), "rex-aiuse");
+const STATE = path.join(process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state"), "rex-mcc");
 // Reading the cache is a local file read, so it is cheap to repeat; the live lookup
 // hits a rate-limited endpoint and only ever runs when asked.
 const POLL = 30000;
@@ -1378,7 +1378,7 @@ function header(cols) {
   const caret = ui.collapsed ? "▸" : "▾";
   const { text: refreshText, color: refreshColor } = refreshButton(now);
   let refreshLabel = ` ${refreshText} `;
-  const title = ` ${caret} aiuse`;
+  const title = ` ${caret} mcc usage`;
   // The info text's room: a space after the title, one plain space before the button
   // so its highlight never touches the text, and the last column left free.
   const room = cols - width(title) - width(refreshLabel) - 3;
@@ -1444,7 +1444,7 @@ function header(cols) {
   const from = ui.collapsed ? at : Math.max(width(title) + sw + 2, at - width(infoText) - sep.length - 2);
   ui.buttons.push({ row: 0, from, to: Math.max(cols, at + width(refreshLabel)), action: refresh });
   // One accent on the line: the panel's name.
-  return ` ${dim(caret)} ${sgr("1;36", "1")("aiuse")}` + (said ? " " + status.style(said) : "") + " ".repeat(gap) + dim(infoText) + sep + refreshColor(refreshLabel);
+  return ` ${dim(caret)} ${sgr("1;36", "1")("mcc usage")}` + (said ? " " + status.style(said) : "") + " ".repeat(gap) + dim(infoText) + sep + refreshColor(refreshLabel);
 }
 
 const FOOTER = [{ text: " r refresh", action: () => refresh() }, { text: "c collapse", action: () => toggleCollapsed() }, { text: "q close", action: () => quit() }, { text: "d details", action: () => toggleDetails() }];
@@ -1548,7 +1548,7 @@ function main() {
   // Keep a crash on screen: the pane closes as soon as the process exits.
   process.on("uncaughtException", (e) => {
     process.stdout.write(`${ESC}?2031l${ESC}?1006l${ESC}?1000l${ESC}?25h${ESC}?1049l`);
-    process.stderr.write(`rex-aiuse: ${e?.stack || e}\n\nPress any key to close.\n`);
+    process.stderr.write(`rex-mcc: ${e?.stack || e}\n\nPress any key to close.\n`);
     process.stdin.removeAllListeners("data");
     process.stdin.once("data", () => process.exit(1));
   });

@@ -8,10 +8,10 @@ const path = require("node:path");
 const { configPath, luaString, block, loadsModule, removeBlock, pickKey, MARKER, CANDIDATES } = require("../install.js");
 
 const INSTALL = path.join(__dirname, "..", "install.js");
-const MODULE = path.join(__dirname, "..", "rex-aiuse.lua");
+const MODULE = path.join(__dirname, "..", "rex-mcc.lua");
 
 // A stand-in for rex: `config check FILE` fails on a file holding BROKEN, or
-// holding aiuse when FAKE_REX_REJECT is set; `do` answers the key query
+// holding mcc when FAKE_REX_REJECT is set; `do` answers the key query
 // install.js sends, writing keys as Rex does (modifiers sorted, so "cmd+shift+u"
 // and "shift+cmd+u" match); `config reload` is logged.
 const FAKE = `#!/usr/bin/env node
@@ -21,7 +21,7 @@ fs.appendFileSync(process.env.FAKE_REX_LOG, args.slice(0, 2).join(" ") + "\\n");
 const norm = (k) => { const p = k.split("+"); return [...p.slice(0, -1).sort(), p.at(-1)].join("+"); };
 if (args[0] === "config" && args[1] === "check") {
   const text = fs.readFileSync(args[2], "utf8");
-  if (text.includes("BROKEN") || (process.env.FAKE_REX_REJECT && text.includes("aiuse"))) {
+  if (text.includes("BROKEN") || (process.env.FAKE_REX_REJECT && text.includes("mcc"))) {
     process.stdout.write("path: " + args[2] + "\\n");
     process.stderr.write("error: " + args[2] + " at EOF: syntax error\\nError: the configuration has errors\\n");
     process.exit(1);
@@ -41,7 +41,7 @@ if (args[0] === "config" && args[1] === "check") {
 
 // A temp folder with the stand-in rex, and a run of install.js against `config`.
 function sandbox(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rex-aiuse-install-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rex-mcc-install-"));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const rex = path.join(dir, "rex");
   fs.writeFileSync(rex, FAKE, { mode: 0o755 });
@@ -71,10 +71,10 @@ test("luaString escapes quotes and backslashes and refuses control characters", 
 });
 
 test("block loads the module and binds the key; removeBlock takes exactly it out", () => {
-  const text = block("cmd+shift+u", "/p/rex-aiuse.lua");
+  const text = block("cmd+shift+u", "/p/rex-mcc.lua");
   assert.ok(text.includes(MARKER));
-  assert.ok(text.includes('dofile("/p/rex-aiuse.lua")'));
-  assert.ok(text.includes('rex.bind("cmd+shift+u", "aiuse")'));
+  assert.ok(text.includes('dofile("/p/rex-mcc.lua")'));
+  assert.ok(text.includes('rex.bind("cmd+shift+u", "mcc_usage")'));
   for (const config of ['rex.bind("cmd+k", "pane.split.right")\n', "-- mine\n\nlocal x = 1\n", ""]) {
     const installed = config ? config + text : text.trimStart();
     assert.ok(loadsModule(installed));
@@ -83,8 +83,8 @@ test("block loads the module and binds the key; removeBlock takes exactly it out
   }
   // Lines of yours around it stay.
   assert.equal(removeBlock(`a\n${text}b\n`), "a\nb\n");
-  assert.ok(loadsModule("dofile('/elsewhere/rex-aiuse.lua')"));
-  assert.ok(!loadsModule('-- dofile("/p/rex-aiuse.lua")'));
+  assert.ok(loadsModule("dofile('/elsewhere/rex-mcc.lua')"));
+  assert.ok(!loadsModule('-- dofile("/p/rex-mcc.lua")'));
 });
 
 test("pickKey: the asked key when free, else the first free candidate", () => {
@@ -99,9 +99,9 @@ test("a fresh install writes init.lua, checks it and reloads the config", (t) =>
   const s = sandbox(t);
   const r = s.run();
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /aiuse panel on cmd\+shift\+u: added to /);
+  assert.match(r.stdout, /mcc usage panel on cmd\+shift\+u: added to /);
   assert.equal(s.read(), block("cmd+shift+u", MODULE).trimStart());
-  assert.ok(!fs.existsSync(`${s.file}.bak-rex-aiuse`), "nothing to back up");
+  assert.ok(!fs.existsSync(`${s.file}.bak-rex-mcc`), "nothing to back up");
   assert.deepEqual(s.calls(), ["do -e", "config check", "config reload"]);
   // A second run changes nothing.
   const again = s.run();
@@ -116,9 +116,9 @@ test("a key the config already binds, in any modifier order, is skipped for the 
   s.write(mine);
   const r = s.run([], { REX_MCC_NO_RELOAD: "1" });
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.match(r.stdout, /on cmd\+alt\+u: added to .*\(backup: init\.lua\.bak-rex-aiuse\)/);
+  assert.match(r.stdout, /on cmd\+alt\+u: added to .*\(backup: init\.lua\.bak-rex-mcc\)/);
   assert.equal(s.read(), mine + block("cmd+alt+u", MODULE));
-  assert.equal(fs.readFileSync(`${s.file}.bak-rex-aiuse`, "utf8"), mine);
+  assert.equal(fs.readFileSync(`${s.file}.bak-rex-mcc`, "utf8"), mine);
   assert.ok(!s.calls().includes("config reload"), "REX_MCC_NO_RELOAD reloaded");
 });
 

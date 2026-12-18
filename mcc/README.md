@@ -1,9 +1,9 @@
-# aiuse: Claude Code usage panel for Rex
+# mcc: Claude Code usage panel for Rex
 
 The 5-hour and weekly Claude Code usage of every account [mcc](https://github.com/luongnv89/mcc) manages, with its weekly Fable limit, and the spend of its API-key profiles, in a strip along the bottom of a Rex tab, with a button that looks every account up live, and this machine's CPU, memory, disk space, network speed and disk read/write speed.
 
 ```
- ▾ aiuse                                                                updated 4m ago  ↻ refresh
+ ▾ mcc                                                                updated 4m ago  ↻ refresh
  cpu 12% · mem 27.0/32.0 GB · disk 822.1/926.4 GB 89%
  net ↓1.2 MB/s ↑40 KB/s · io r 12 MB/s w 3.1 MB/s
 ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -51,24 +51,24 @@ Rex has no plugin manager: its extensions are Lua in `init.lua`. Clone this repo
 
 ```sh
 git clone https://github.com/imkarthikk/rex-extensions ~/.config/rex/rex-extensions
-node ~/.config/rex/rex-extensions/aiuse/install.js
+node ~/.config/rex/rex-extensions/mcc/install.js
 ```
 
 `install.js` adds three lines to the `init.lua` Rex reads, then runs `rex config reload`:
 
 ```lua
--- rex-aiuse: the aiuse panel (https://github.com/imkarthikk/rex-extensions/tree/main/aiuse)
-dofile("/Users/you/.config/rex/aiuse/rex-aiuse.lua")
-rex.bind("cmd+shift+u", "aiuse")
+-- rex-mcc: the mcc panel (https://github.com/imkarthikk/rex-extensions/tree/main/mcc)
+dofile("/Users/you/.config/rex/mcc/rex-mcc.lua")
+rex.bind("cmd+shift+u", "mcc")
 ```
 
 The file is `REX_CONFIG` when that's set, else `$XDG_CONFIG_HOME/rex/init.lua`, else `~/.config/rex/init.lua`; it's created if it doesn't exist.
 
-- **Which key:** `cmd+shift+u`. If your `init.lua` already binds it, it takes the first free one of `cmd+alt+u`, `ctrl+shift+u`, `cmd+shift+m` and `ctrl+alt+u`, and says which. To choose, run `node aiuse/install.js ctrl+alt+p`; it refuses a key your `init.lua` already binds. It can't see the shortcuts built into the Rex app, so if the key does something else, pick another one.
-- **Safety:** if `rex config check` already reports a problem with your `init.lua`, it changes nothing, exits 1 and quotes the problem. If the check rejects the edited file, it puts the old one back and exits 1. It saves the old file next to it, as `init.lua.bak-rex-aiuse`. If `init.lua` already loads `rex-aiuse.lua`, it changes nothing.
-- **Without a key:** the action is also in Rex's command palette, as **aiuse**, and `rex do aiuse` runs it from a shell.
+- **Which key:** `cmd+shift+u`. If your `init.lua` already binds it, it takes the first free one of `cmd+alt+u`, `ctrl+shift+u`, `cmd+shift+m` and `ctrl+alt+u`, and says which. To choose, run `node mcc/install.js ctrl+alt+p`; it refuses a key your `init.lua` already binds. It can't see the shortcuts built into the Rex app, so if the key does something else, pick another one.
+- **Safety:** if `rex config check` already reports a problem with your `init.lua`, it changes nothing, exits 1 and quotes the problem. If the check rejects the edited file, it puts the old one back and exits 1. It saves the old file next to it, as `init.lua.bak-rex-mcc`. If `init.lua` already loads `rex-mcc.lua`, it changes nothing.
+- **Without a key:** the action is also in Rex's command palette, as **mcc**, and `rex do mcc` runs it from a shell.
 
-To update, `git pull` in the folder you cloned. To remove it, run `node aiuse/install.js --remove`, which takes those three lines out again.
+To update, `git pull` in the folder you cloned. To remove it, run `node mcc/install.js --remove`, which takes those three lines out again.
 
 ## Use
 
@@ -104,20 +104,20 @@ Click the panel, or move focus to it, before using its keys. Expanded, the foote
 
 Rex runs `init.lua` and the panel as your user, with no sandbox. This one:
 
-- in Rex's server, when you press the key: reads the session's layout and opens or closes one pane labelled `rex-aiuse` running `node panel.js` (through `sh -c` when the extension sits under `$HOME`, so the session's machine finds `panel.js` under its own `$HOME`);
+- in Rex's server, when you press the key: reads the session's layout and opens or closes one pane labelled `rex-mcc` running `node panel.js` (through `sh -c` when the extension sits under `$HOME`, so the session's machine finds `panel.js` under its own `$HOME`);
 - in the panel: runs `mcc usage --json-v2` every 30 seconds, and `mcc usage --all --json-v2` when you refresh. With other machines set up in mcc, each of these runs `ssh` to every one of them (see [Use](#use));
 - every 2 seconds, runs `rex api call` to read which pane of the panel's tab is focused (`session.view`) and that pane's folder (its `process` method), and runs `mcc here` in that folder when it changes and after each 30-second reread. `mcc here` only reads mcc's settings: it signs nothing in and looks up no usage;
 - every 5 seconds, reads the machine's CPU, memory, disk space, network and disk I/O: `/usr/bin/vm_stat`, `/usr/sbin/netstat -ibn` and `/usr/sbin/ioreg -r -c IOBlockStorageDevice -l -w0 -d2` on macOS, `/proc/meminfo`, `/proc/net/dev`, `/proc/diskstats`, `/sys/devices/virtual/net` and `/sys/block` on Linux, and a `statfs` call on `/` (no program) on both;
 - requests `https://status.claude.com/api/v2/components.json` with Node's `fetch` when it opens, then once the last answer is a minute old, giving up after 10 seconds, for Claude Code's status. The request carries no token and nothing about your accounts (see [Use](#use));
 - runs `rex api call` to read the tab's layout and its panes' sizes, and to move the border above the panel when it fits its height;
 - when you run `install.js`: runs `rex config check`, a `rex do` script that loads your `init.lua` to list the keys it binds, edits `init.lua` (see [Install](#install)), and runs `rex config reload`;
-- otherwise writes only `~/.local/state/rex-aiuse/collapsed` (`$XDG_STATE_HOME/rex-aiuse/collapsed` when that's set): whether the panel was collapsed.
+- otherwise writes only `~/.local/state/rex-mcc/collapsed` (`$XDG_STATE_HOME/rex-mcc/collapsed` when that's set): whether the panel was collapsed.
 
 It sends nothing anywhere itself, except the status request to status.claude.com above. A refresh makes mcc send each account's login to Anthropic's usage endpoint. With other machines set up in mcc, every reread and refresh also makes mcc connect to them over SSH, every 30 seconds while the panel is open.
 
 ## Troubleshooting
 
-- **The key does nothing:** run `rex config check` and `rex keymap | grep aiuse`. If the Rex app has its own shortcut on that key, it may win: run `node aiuse/install.js --remove`, then `node aiuse/install.js` with another key. The palette entry **aiuse** works either way.
+- **The key does nothing:** run `rex config check` and `rex keymap | grep mcc`. If the Rex app has its own shortcut on that key, it may win: run `node mcc/install.js --remove`, then `node mcc/install.js` with another key. The palette entry **mcc** works either way.
 - **The pane opens and shows `node: command not found`:** Rex starts the panel through your login shell, so `node` has to be on the `PATH` it sets (in `~/.zprofile` or `~/.profile`, not only in `~/.zshrc`).
 - **The pane closes as soon as it opens, in a session on another machine:** the pane runs on the machine of the Rex server that holds the session, and finds `panel.js` there at the same path under `$HOME` as on yours. Install the extension on that machine too (for example at `~/.config/rex/rex-extensions`). `node` has to be on the `PATH` that machine's login shell sets, too. A Node from nvm or fnm is often loaded only in `~/.zshrc` or `~/.bashrc`, so load it in `~/.zprofile` or `~/.profile` there, or link `node` into a folder already on that `PATH`, such as `~/.local/bin`.
 - **"mcc not found":** install mcc, or set `MCC_BIN` to its full path where your login shell sets it.
@@ -132,14 +132,14 @@ It sends nothing anywhere itself, except the status request to status.claude.com
 ## Develop
 
 ```sh
-git clone https://github.com/imkarthikk/rex-extensions/tree/main/aiuse
-cd rex-extensions/aiuse
+git clone https://github.com/imkarthikk/rex-extensions/tree/main/mcc
+cd rex-extensions/mcc
 node --test
 ```
 
-`rex do ./rex-aiuse.lua --action aiuse` runs the action from your clone without installing it. A change to `panel.js` shows the next time the panel opens; a change to `rex-aiuse.lua` needs `rex config reload`. `node panel.js` also runs the panel in any terminal.
+`rex do ./rex-mcc.lua --action mcc` runs the action from your clone without installing it. A change to `panel.js` shows the next time the panel opens; a change to `rex-mcc.lua` needs `rex config reload`. `node panel.js` also runs the panel in any terminal.
 
-- `rex-aiuse.lua`: the `aiuse` action, which opens the panel under the tab's rex-github panel, or across the bottom of the tab, or closes it.
+- `rex-mcc.lua`: the `mcc` action, which opens the panel under the tab's rex-github panel, or across the bottom of the tab, or closes it.
 - `panel.js`: the panel itself. Plain Node, no npm packages.
 - `install.js`: adds the panel and a key to `init.lua`, or takes them out.
 - `test/`: unit tests for reading mcc's JSON (Devin and API-key profiles, and per-model limits, included), the rows (with and without a Fable column) and the details at every width, the notices, reading `mcc here` and the mark that follows the focused pane's folder (`test/here.test.js`), the machine stats parsers (disk I/O included), the disk reading, the online check, and their lines at every width (two, or one in a narrow pane) (fixtures in `test/system-fixtures.js`), Claude Code's status on the title row, with a stand-in for status.claude.com, finding the split above the panel and the ratio that fits it, and for which key `install.js` picks and how it edits `init.lua`.

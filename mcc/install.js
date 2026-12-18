@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Adds the mcc usage panel to Rex's init.lua: loads rex-aiuse.lua and binds a key to its
-// aiuse action, then reloads the config. Rex has no plugin manager, so this
+// Adds the mcc usage panel to Rex's init.lua: loads rex-mcc.lua and binds a key to its
+// mcc action, then reloads the config. Rex has no plugin manager, so this
 // is the install step. It never rebinds a key the config already uses, and leaves
 // a config alone when it already fails `rex config check`.
 //
@@ -15,10 +15,10 @@ const os = require("node:os");
 const path = require("node:path");
 
 const REX = process.env.REX_MCC_REX || "rex";
-const ACTION = "aiuse";
-const MODULE = path.join(__dirname, "rex-aiuse.lua");
+const ACTION = "mcc_usage";
+const MODULE = path.join(__dirname, "rex-mcc.lua");
 const CANDIDATES = ["cmd+shift+u", "cmd+alt+u", "ctrl+shift+u", "cmd+shift+m", "ctrl+alt+u"];
-const MARKER = "-- rex-aiuse: the mcc usage panel";
+const MARKER = "-- rex-mcc: the mcc usage panel";
 
 // The config file Rex reads: REX_CONFIG when it's set, else the XDG one.
 const configPath = (env = process.env) =>
@@ -31,10 +31,10 @@ function luaString(text) {
 }
 
 const block = (key, module = MODULE) =>
-  `\n${MARKER} (https://github.com/luongnv89/aiuse)\ndofile(${luaString(module)})\nrex.bind(${luaString(key)}, "${ACTION}")\n`;
+  `\n${MARKER} (https://github.com/imkarthikk/rex-extensions/tree/main/mcc)\ndofile(${luaString(module)})\nrex.bind(${luaString(key)}, "${ACTION}")\n`;
 
-// Whether a config already loads rex-aiuse.lua.
-const loadsModule = (config) => /^\s*dofile\s*\(?\s*["'][^"'\n]*rex-aiuse\.lua["']/m.test(config);
+// Whether a config already loads rex-mcc.lua.
+const loadsModule = (config) => /^\s*dofile\s*\(?\s*["'][^"'\n]*rex-mcc\.lua["']/m.test(config);
 
 // The config without the lines block() added: the marker, the dofile and the bind.
 function removeBlock(config) {
@@ -43,7 +43,7 @@ function removeBlock(config) {
   for (let i = 0; i < lines.length; i++) {
     if (lines[i].startsWith(MARKER)) {
       if (out.length && out[out.length - 1].trim() === "") out.pop();
-      while (i + 1 < lines.length && /^\s*(dofile\s*\(.*rex-aiuse\.lua|rex\.bind\s*\(.*"aiuse")/.test(lines[i + 1])) i++;
+      while (i + 1 < lines.length && /^\s*(dofile\s*\(.*rex-mcc\.lua|rex\.bind\s*\(.*"mcc_usage")/.test(lines[i + 1])) i++;
       continue;
     }
     out.push(lines[i]);
@@ -116,10 +116,10 @@ function fail(message) {
 function remove(file) {
   const config = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
   if (!config.includes(MARKER)) return console.log(`The panel isn't in ${file}`);
-  fs.writeFileSync(`${file}.bak-rex-aiuse`, config);
+  fs.writeFileSync(`${file}.bak-rex-mcc`, config);
   fs.writeFileSync(file, removeBlock(config));
   reload();
-  console.log(`Took the panel out of ${file} (backup: ${path.basename(file)}.bak-rex-aiuse)`);
+  console.log(`Took the panel out of ${file} (backup: ${path.basename(file)}.bak-rex-mcc)`);
 }
 
 function main(argv = process.argv.slice(2)) {
@@ -145,7 +145,7 @@ function main(argv = process.argv.slice(2)) {
   if (!key) return fail(asked ? `${asked} is already bound in ${file}: pick another key` : `No free key: run node install.js KEY`);
 
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const backup = `${file}.bak-rex-aiuse`;
+  const backup = `${file}.bak-rex-mcc`;
   if (config) fs.writeFileSync(backup, config);
   fs.writeFileSync(file, config ? config + block(key) : block(key).trimStart());
 
@@ -156,7 +156,7 @@ function main(argv = process.argv.slice(2)) {
     return fail(`Not installed: Rex rejected it: ${after.text}`);
   }
   reload();
-  console.log(`aiuse panel on ${key}: added to ${file}${config ? ` (backup: ${path.basename(backup)})` : ""}`);
+  console.log(`mcc usage panel on ${key}: added to ${file}${config ? ` (backup: ${path.basename(backup)})` : ""}`);
 }
 
 if (require.main === module) main();

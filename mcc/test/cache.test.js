@@ -43,7 +43,7 @@ const doc = (status, percent) => JSON.stringify({
 });
 
 test("a cache read re-resolves mcc after the binary moves", async (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-aiuse-cache-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-mcc-cache-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const bin1 = path.join(tmp, "bin1"), bin2 = path.join(tmp, "bin2");
   mcc(bin1, doc("ok", 89));
@@ -67,7 +67,7 @@ test("a cache read re-resolves mcc after the binary moves", async (t) => {
 });
 
 test("a cache read names the mcc it ran, even when another read starts meanwhile", async (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-aiuse-cache-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-mcc-cache-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const gone = path.join(tmp, "gone", "mcc");
   const slow = path.join(tmp, "slow", "mcc");
@@ -127,7 +127,7 @@ function quiet(t) {
 }
 
 test("a refresh re-resolves mcc after the binary moves", async (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-aiuse-cache-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-mcc-cache-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const log1 = path.join(tmp, "log1"), log2 = path.join(tmp, "log2");
   const bin1 = logging(path.join(tmp, "bin1"), log1, doc("ok", 89));
@@ -148,7 +148,7 @@ test("a refresh re-resolves mcc after the binary moves", async (t) => {
 });
 
 test("a refresh that can't run mcc names the path it tried", async (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-aiuse-cache-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-mcc-cache-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const gone = path.join(tmp, "gone", "mcc");
   env(t, { MCC_BIN: gone });
@@ -161,7 +161,7 @@ test("a refresh that can't run mcc names the path it tried", async (t) => {
 });
 
 test("a cache read keeps mcc's last all-accounts refresh, and forgets it when mcc stops sending it (#95)", async (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-aiuse-cache-"));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-mcc-cache-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
   const bin = path.join(tmp, "bin");
   const at = "2026-12-07T00:15:16Z";

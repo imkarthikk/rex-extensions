@@ -1,6 +1,6 @@
 "use strict";
-// Runs rex_aiuse_spec.lua with the first Lua 5.1 found: Rex runs Lua 5.1. Then
-// starts the command rex-aiuse.lua builds, as Rex would on the pane's machine.
+// Runs rex_mcc_spec.lua with the first Lua 5.1 found: Rex runs Lua 5.1. Then
+// starts the command rex-mcc.lua builds, as Rex would on the pane's machine.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { spawnSync } = require("node:child_process");
@@ -9,11 +9,11 @@ const os = require("node:os");
 const path = require("node:path");
 
 const LUA = ["lua5.1", "luajit", "lua"].find((bin) => !spawnSync(bin, ["-v"]).error);
-const SPEC = path.join(__dirname, "rex_aiuse_spec.lua");
-const MODULE = path.join(__dirname, "..", "rex-aiuse.lua");
-const REL = path.join(".config", "rex", "rex-extensions", "aiuse");
+const SPEC = path.join(__dirname, "rex_mcc_spec.lua");
+const MODULE = path.join(__dirname, "..", "rex-mcc.lua");
+const REL = path.join(".config", "rex", "rex-extensions", "mcc");
 
-// The pane's command and cwd when rex-aiuse.lua sits at `as` and $HOME is `home`.
+// The pane's command and cwd when rex-mcc.lua sits at `as` and $HOME is `home`.
 function build(as, home) {
   const r = spawnSync(LUA, [SPEC, MODULE, "dump", as, home], { encoding: "utf8", timeout: 10000 });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -41,8 +41,8 @@ function start(command, home) {
   return JSON.parse(r.stdout);
 }
 
-test("rex-aiuse.lua", { skip: !LUA && "no Lua on PATH" }, async (t) => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-aiuse-"));
+test("rex-mcc.lua", { skip: !LUA && "no Lua on PATH" }, async (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rex-mcc-"));
   t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
   await t.test("spec", () => {
@@ -56,7 +56,7 @@ test("rex-aiuse.lua", { skip: !LUA && "no Lua on PATH" }, async (t) => {
     const local = path.join(tmp, "mac", "Users", "me");
     const remote = path.join(tmp, "linux", "home", "me");
     const panel = homeWithPanel(remote, REL);
-    const built = build(path.join(local, REL, "rex-aiuse.lua"), local);
+    const built = build(path.join(local, REL, "rex-mcc.lua"), local);
     const ran = start(built.command, remote);
     assert.equal(ran.file, fs.realpathSync(panel));
     assert.deepEqual(ran.args, []);
@@ -67,7 +67,7 @@ test("rex-aiuse.lua", { skip: !LUA && "no Lua on PATH" }, async (t) => {
   await t.test("a local session runs this machine's panel.js", () => {
     const local = path.join(tmp, "local", "Users", "me");
     const panel = homeWithPanel(local, REL);
-    const ran = start(build(path.join(local, REL, "rex-aiuse.lua"), local).command, local);
+    const ran = start(build(path.join(local, REL, "rex-mcc.lua"), local).command, local);
     assert.equal(ran.file, fs.realpathSync(panel));
     assert.deepEqual(ran.args, []);
   });
@@ -76,7 +76,7 @@ test("rex-aiuse.lua", { skip: !LUA && "no Lua on PATH" }, async (t) => {
     const local = path.join(tmp, "odd", "Users", "me");
     const rel = path.join('my "ext" $HOME `x` dir', "mcc");
     const panel = homeWithPanel(local, rel);
-    const ran = start(build(path.join(local, rel, "rex-aiuse.lua"), local).command, local);
+    const ran = start(build(path.join(local, rel, "rex-mcc.lua"), local).command, local);
     assert.equal(ran.file, fs.realpathSync(panel));
     assert.deepEqual(ran.args, []);
   });

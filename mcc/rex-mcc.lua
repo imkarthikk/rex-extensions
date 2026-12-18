@@ -1,18 +1,18 @@
--- rex-aiuse: the 5-hour and weekly Claude Code usage of every mcc account, in a
+-- rex-mcc: the 5-hour and weekly Claude Code usage of every mcc account, in a
 -- strip along the bottom of a Rex tab.
 --
 -- Load it from init.lua, then bind a key to its action:
 --
---   dofile("/path/to/aiuse/rex-aiuse.lua")
---   rex.bind("cmd+shift+u", "aiuse")
+--   dofile("/path/to/mcc/rex-mcc.lua")
+--   rex.bind("cmd+shift+u", "mcc_usage")
 --
 -- The action opens the panel under the tab's rex-github panel when it has one,
 -- else across the bottom of the focused pane's tab, or closes it when that tab
 -- already has one. A panel is the block labelled
--- "rex-aiuse", so no state is kept anywhere to find it again. The panel fits its
+-- "rex-mcc", so no state is kept anywhere to find it again. The panel fits its
 -- own height to the accounts once it starts.
 
-local LABEL = "rex-aiuse"
+local LABEL = "rex-mcc"
 -- The rex-github panel: when the tab has one, the panel goes right under it.
 local GITHUB = "rex-github"
 local TERMINAL = "com.superlogical.terminal.shell"
@@ -78,7 +78,7 @@ end
 local function toggle(ctx)
   local view = rex.call("session.view", { session_id = ctx.session_id })
   local window, blocks = find_window(view, ctx.block_id)
-  if not window then error("rex-aiuse: no window holds the focused block") end
+  if not window then error("rex-mcc: no window holds the focused block") end
 
   local closed = 0
   for _, block in ipairs(blocks) do
@@ -102,10 +102,10 @@ local function toggle(ctx)
 end
 
 rex.action({
-  name = "aiuse",
-  title = "aiuse",
+  name = "mcc_usage",
+  title = "mcc Usage Panel",
   description = "Show or hide the 5-hour and weekly Claude Code usage of every mcc account.",
-  category = "aiuse",
+  category = "mcc",
   keywords = "mcc claude usage limit quota account 5h weekly",
   run = toggle,
 })
