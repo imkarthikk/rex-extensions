@@ -11,7 +11,7 @@ const path = require("node:path");
 const LUA = ["lua5.1", "luajit", "lua"].find((bin) => !spawnSync(bin, ["-v"]).error);
 const SPEC = path.join(__dirname, "rex_aiuse_spec.lua");
 const MODULE = path.join(__dirname, "..", "rex-aiuse.lua");
-const REL = path.join(".config", "rex", "aiuse");
+const REL = path.join(".config", "rex", "rex-extensions", "aiuse");
 
 // The pane's command and cwd when rex-aiuse.lua sits at `as` and $HOME is `home`.
 function build(as, home) {
