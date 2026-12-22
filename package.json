@@ -1,0 +1,10 @@
+{
+  "name": "rex-extensions",
+  "version": "1.0.0",
+  "description": "Rex extension store: browse and install extensions for the Rex terminal",
+  "license": "MIT",
+  "bin": { "rex-extensions": "store/setup.js" },
+  "files": ["store"],
+  "engines": { "node": ">=20" },
+  "repository": "github:imkarthikk/rex-extensions"
+}

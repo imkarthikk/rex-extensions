@@ -10,6 +10,12 @@ Extensions for [Rex](https://www.superlogical.com/rex), the terminal multiplexer
 ## Install the Rex extension store
 
 ```sh
+npx github:imkarthikk/rex-extensions
+```
+
+Or by hand:
+
+```sh
 git clone https://github.com/imkarthikk/rex-extensions ~/.config/rex/extensions/imkarthikk-rex-extensions
 node ~/.config/rex/extensions/imkarthikk-rex-extensions/store/store.js --setup
 ```
