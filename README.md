@@ -1,9 +1,19 @@
-# rex-extensions
+# rex-extensions: extensions for the Rex terminal
 
-Extensions for [Rex](https://www.superlogical.com/rex).
+Extensions for [Rex](https://www.superlogical.com/rex), the terminal multiplexer by Superlogical. Each folder is a Rex extension: a Lua file loaded from `init.lua`, plus the program it runs in a pane.
 
-| Extension | What it does |
-| --- | --- |
-| [mcc](mcc/) | Claude Code usage per account (via [mcc](https://github.com/luongnv89/mcc)) and machine stats, in a strip at the bottom of a tab. |
+| Extension | What it does | Shortcut |
+| --- | --- | --- |
+| [store](store/) | The Rex extension store: browse, search and install community extensions from the [rex-registry](https://github.com/imkarthikk/rex-registry). | `cmd+shift+e` |
+| [mcc](mcc/) | Claude Code 5-hour and weekly usage per account (via [mcc](https://github.com/luongnv89/mcc)) and machine stats, in a strip at the bottom of a tab. | `cmd+shift+u` |
+
+## Install the Rex extension store
+
+```sh
+git clone https://github.com/imkarthikk/rex-extensions ~/.config/rex/extensions/imkarthikk-rex-extensions
+node ~/.config/rex/extensions/imkarthikk-rex-extensions/store/store.js --setup
+```
+
+Press `cmd+shift+e` in Rex. Looking for more Rex plugins? See the [community registry](https://github.com/imkarthikk/rex-registry).
 
 MIT. `mcc` is the usage panel from [luongnv89/rex-extensions](https://github.com/luongnv89/rex-extensions).
