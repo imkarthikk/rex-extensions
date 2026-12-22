@@ -116,6 +116,8 @@ async function main() {
     l.push("");
     l.push(...wrap(e.description, n));
     l.push("");
+    if (e.shortcut) l.push(`${C.b}Shortcut${C.r}  ${C.y}${e.shortcut}${C.r}`, "");
+    if (e.howto) l.push(...wrap(e.howto, n), "");
     if (e.tags && e.tags.length) l.push(e.tags.map((t) => `${C.a}#${t}${C.r}`).join(" "), "");
     l.push(e.manual ? `${C.y}Set up by hand.${C.r} Press o to read its page.` : on ? `${C.g}● Installed${C.r}` : `${C.d}○ Not installed${C.r}`);
     return l.map((x) => (strip(x).length > n ? strip(x).slice(0, n) : x));
