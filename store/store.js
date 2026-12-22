@@ -20,8 +20,8 @@ function run(cmd, args, cwd, timeout = 120000) {
   try {
     return execFileSync(cmd, args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout, env: { ...process.env, GIT_TERMINAL_PROMPT: "0" } });
   } catch (err) {
-    const why = `${err.stderr || ""}\n${err.stdout || ""}`.split("\n").map((l) => l.trim()).find(Boolean);
-    throw new Error(`${cmd} ${args.join(" ")}: ${why || err.message}`);
+    const lines = `${err.stderr || ""}\n${err.stdout || ""}`.split("\n").map((l) => l.trim()).filter(Boolean);
+    throw new Error(`${cmd} ${args.join(" ")}: ${lines.find((l) => /error/i.test(l)) || lines[0] || err.message}`);
   }
 }
 const lstr = (s) => JSON.stringify(s); // a JSON string is a valid Lua string
@@ -188,7 +188,9 @@ async function main() {
     const W = out.columns || 80, H = out.rows || 24, list = view();
     sel = Math.max(0, Math.min(sel, list.length - 1));
     wantMeta(list[sel]);
-    const wide = W >= 76, LW = wide ? Math.min(34, Math.floor(W * 0.42)) : W, bodyH = H - 5;
+    // The confirm prompt names the exact command, so it wraps over as many lines as it needs.
+    const ask = confirm ? wrap(confirmText(confirm), W - 2).map((l) => ` ${C.y}${l}${C.r}`).concat(` ${C.b}y${C.r} continue · ${C.b}n${C.r} cancel`) : null;
+    const wide = W >= 76, LW = wide ? Math.min(34, Math.floor(W * 0.42)) : W, bodyH = H - 4 - (ask ? ask.length : 1);
     if (sel < top) top = sel; if (sel >= top + bodyH) top = sel - bodyH + 1;
     const lines = [];
     // header: title + filter tabs
@@ -211,9 +213,8 @@ async function main() {
     }
     lines.push(`${C.d}${"─".repeat(W)}${C.r}`);
     const e = list[sel];
-    const keys = confirm ? `${C.y}${confirmText(confirm)}${C.r} ${C.b}y${C.r} continue · ${C.b}n${C.r} cancel`
-      : busy ? msg : `${C.b}↑↓${C.r} move  ${C.b}enter${C.r} ${e ? action(e) : ""}  ${e && outdated(e) ? `${C.b}u${C.r} update  ` : ""}${C.b}tab${C.r} filter  ${C.b}/${C.r} search  ${C.b}o${C.r} open  ${C.b}s${C.r} submit  ${C.b}q${C.r} quit`;
-    lines.push(` ${msg && !confirm && !busy ? msg : keys}`);
+    const keys = busy ? msg : `${C.b}↑↓${C.r} move  ${C.b}enter${C.r} ${e ? action(e) : ""}  ${e && outdated(e) ? `${C.b}u${C.r} update  ` : ""}${C.b}tab${C.r} filter  ${C.b}/${C.r} search  ${C.b}o${C.r} open  ${C.b}s${C.r} submit  ${C.b}q${C.r} quit`;
+    if (ask) lines.push(...ask); else lines.push(` ${msg && !busy ? msg : keys}`);
     out.write("\x1b[H\x1b[2J" + lines.slice(0, H).join("\n"));
   };
   function detailLines(e, n) {
