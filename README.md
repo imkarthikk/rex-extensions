@@ -14,6 +14,8 @@ git clone https://github.com/imkarthikk/rex-extensions ~/.config/rex/extensions/
 node ~/.config/rex/extensions/imkarthikk-rex-extensions/store/store.js --setup
 ```
 
-Press `cmd+shift+e` in Rex. Looking for more Rex plugins? See the [community registry](https://github.com/imkarthikk/rex-registry).
+Press `cmd+shift+e` in Rex. Enter installs or removes, `u` updates to the registry's pinned commit, `s` opens the form to submit your own extension. From a shell: `node store.js --install NAME`, `--remove NAME` or `--update NAME`. Run the tests with `node store/test.js`.
+
+Looking for more Rex plugins? See the [community registry](https://github.com/imkarthikk/rex-registry).
 
 MIT. `mcc` is the usage panel from [luongnv89/rex-extensions](https://github.com/luongnv89/rex-extensions).
